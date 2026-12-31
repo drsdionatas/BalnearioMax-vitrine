@@ -7,8 +7,10 @@ MUS=buf();HIT=buf();AMB=buf();MOT=buf();VOZ=buf()
 r_,x=wavfile.read('voz/narracao.wav');x=(x if x.ndim==1 else x[:,0]).astype(float)/32768
 def fala(a,b,t,g=1.):
     s=x[int((a-.04)*r_):int((b+.10)*r_)].copy();k=int(.012*r_);s[:k]*=np.linspace(0,1,k);s[-k*4:]*=np.linspace(1,0,k*4);s=resample_poly(s,SR,r_)
-    s=hp(s,62);s=s+.55*bp(s,85,190,1)+.28*bp(s,2300,4800,1);e=seguidor(np.abs(s),.006,.11);ref=np.percentile(np.abs(s),99);s=s*(1/np.maximum(e/(ref*.42),.55)**.55);s=np.tanh(s/np.abs(s).max()*1.9);q=np.abs(s)>.08;s=s/np.sqrt(np.mean(s[q]**2))*.27;put(VOZ,s,t,g)
-F=[(.1,1.85,.75,'Balneário Camboriú.'),(2.4,3.55,2.75,'Vista para o mar.'),(4.2,5.62,4.0,'Varanda gourmet.'),(6.6,7.05,5.95,'Hoje…'),(7.7,9.15,7.05,'só sobrou a areia.'),(10.,10.85,9.17,'Três rodas.'),(11.4,12.45,10.14,'Um sidecar.'),(13.2,14.05,11.55,'E um piloto…'),(14.8,16.25,12.65,'sem plano de saúde.'),(17.1,18.15,17.0,'Tudo que sobe…'),(18.7,19.25,18.95,'desce.'),(20.2,21.05,20.35,'Em teoria.'),(21.7,22.85,26.12,'Balneário Max.'),(23.5,24.95,27.17,'Sessenta segundos.'),(25.4,26.35,28.72,'Boa sorte.')]
+    s=hp(s,70);s=s-.18*bp(s,90,170,1)+.16*bp(s,2200,4600,1) # limpa: sem saturação, sem reforço de graves
+    e=np.sqrt(np.maximum(sosfiltfilt(butter(1,5,'low',fs=SR,output='sos'),s*s),1e-9));al=np.percentile(e,80);s=s*np.clip((al/np.maximum(e,al*.35))**.35,.7,1.45)
+    q=np.abs(s)>.06*np.abs(s).max();s=s/np.sqrt(np.mean(s[q]**2))*.175;put(VOZ,s,t,g)
+F=[(.1,1.65,.75,'Balneário Camboriú.'),(2.3,3.55,2.75,'Vista para o mar.'),(4.1,5.55,4.0,'Varanda gourmet.'),(6.1,6.55,5.95,'Hoje…'),(7.,8.45,7.05,'só sobrou a areia.'),(9.,9.95,9.12,'Três rodas.'),(10.3,11.25,10.16,'Um sidecar.'),(11.9,12.75,11.55,'E um piloto…'),(13.2,14.75,12.65,'sem plano de saúde.'),(15.4,16.55,17.0,'Tudo que sobe…'),(16.9,17.45,18.95,'desce.'),(18.1,18.85,20.35,'Em teoria.'),(19.4,20.55,26.10,'Balneário Max.'),(21.,22.15,27.32,'Sessenta segundos.'),(22.8,23.55,28.72,'Boa sorte.')]
 for a,b,t,_ in F:fala(a,b,t)
 # ambiente: vento quente e mar
 n=N;t=np.arange(n)/SR;ve=np.stack([bp(rng.normal(size=n),150,900,1)*(.55+.3*np.sin(t*.8+c)+.15*np.sin(t*2.1+c*2)) for c in(0,1)],1);AMB+=ve*np.interp(t,[0,.5,8.8,9.2,16.0,16.3,21.6,21.8,30],[0,.42,.42,.12,.12,.34,.34,.10,.10])[:,None]
@@ -54,14 +56,15 @@ for c in('ia','ib','ic'):put(HIT,impacto(.6,.8,.5,1.6),CUT[c],.75);put(HIT,vento
 trovao(CUT['ia']+.12,.6)
 # 6. título
 f=CUT['fim'];put(HIT,impacto(1.1,1.4,.8,5.),f,.95);put(HIT,braam(mid(D-0),2.9,1.1),f+.01,.62);put(MUS,coro([38,50,57,62],3.2,.7),f+.1,.55);motor(f,f+3.2,120,46,.26,.5);put(HIT,impacto(.9,1.2,.7,2.5),29.42,.75)
-ev=seguidor(np.abs(VOZ[:,0]),.03,.25);du=1/(1+np.clip(ev/.10,0,1)*2.0);du2=1/(1+np.clip(ev/.08,0,1)*2.6)
+ev=seguidor(np.abs(VOZ[:,0]),.03,.25);du=1/(1+np.clip(ev/.07,0,1)*2.4);du2=1/(1+np.clip(ev/.06,0,1)*3.4)
 VR=rev(VOZ,SALA)*.05+rev(VOZ,HALL)*.022;MUS=MUS+.5*hp(MUS,850,1);HIT=HIT+.3*hp(HIT,850,1);MU=MUS+rev(MUS,HALL)*.10
-mix=MU*(.62*du)[:,None]+HIT*(.66*du2)[:,None]+AMB*(1.1*du2)[:,None]+(MOT+rev(MOT,SALA)*.05)*(.50*du)[:,None]+(VOZ+VR)*.98
-a=int(16.125*SR);mix=hp(mix,26);mix=mix[:int(30*SR)]
-def lim(x,teto=.93):
-    pk=np.abs(x).max(1);w=int(.004*SR);from_=__import__('scipy.ndimage',fromlist=['x']);m=from_.maximum_filter1d(pk,w*2+1);g=np.minimum(1,teto/np.maximum(m,1e-9));g=-seguidor(1-g,.0015,.12)+1;return x*np.minimum(g,teto/np.maximum(m,teto))[:,None]
-mix=lim(np.tanh(mix*1.25)/1.12);e=int(.45*SR);mix[-e:]*=np.linspace(1,0,e)[:,None]**1.3
-wavfile.write('trilha.wav',SR,(np.clip(mix,-1,1)*32767).astype('<i2'))
+mix=MU*(.40*du)[:,None]+HIT*(.27*du2)[:,None]+AMB*(.9*du2)[:,None]+(MOT+rev(MOT,SALA)*.05)*(.30*du)[:,None]+(VOZ+VR)*.98
+mix=mix-.45*lp(mix,75,1);mix=hp(mix,32)[:int(30*SR)]
+from scipy.ndimage import minimum_filter1d,uniform_filter1d
+def lim(x,teto=.80): # limitador com antecipação e ganho suave: não deforma os graves
+    w=int(.020*SR);g=np.minimum(1,teto/np.maximum(np.abs(x).max(1),1e-9));g=minimum_filter1d(g,2*w+1);g=uniform_filter1d(uniform_filter1d(g,w),w);print('redução máx do limitador: %.1f dB'%(20*np.log10(g.min())));return x*g[:,None]
+mix=lim(mix*1.0);e=int(.45*SR);mix[-e:]*=np.linspace(1,0,e)[:,None]**1.3
+print('pico',np.abs(mix).max());wavfile.write('trilha.wav',SR,(mix*32767).astype('<i2'))
 import json;json.dump([[t,t+(b-a),x_] for a,b,t,x_ in F],open('falas.json','w'),ensure_ascii=False)
 rm=lambda z,a,b:20*np.log10(np.sqrt(np.mean(z[int(a*SR):int(b*SR)]**2))+1e-9)
-for a,b,t,x_ in F:v=(VOZ+VR)*.98;d=t+b-a;print(f'{t:5.2f}-{d:5.2f} voz {rm(v,t,d):5.1f} fundo {rm((MU*(.62*du)[:,None]+HIT*(.66*du2)[:,None]+AMB*(1.1*du2)[:,None]+MOT*(.50*du)[:,None]),t,d):5.1f}',x_)
+for a,b,t,x_ in F:v=(VOZ+VR)*.98;d=t+b-a;print(f'{t:5.2f}-{d:5.2f} voz {rm(v,t,d):5.1f} fundo {rm((MU*(.40*du)[:,None]+HIT*(.27*du2)[:,None]+AMB*(.9*du2)[:,None]+MOT*(.30*du)[:,None]),t,d):5.1f}',x_)

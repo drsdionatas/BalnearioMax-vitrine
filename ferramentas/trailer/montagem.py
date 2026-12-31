@@ -49,6 +49,6 @@ def quadro(n):
     im+=graos[n%6][...,None]*.011;return (np.clip(im,0,1)*255+.5).astype('u1')
 if len(sys.argv)>3:Image.fromarray(quadro(int(float(sys.argv[3])*24))).save(sys.argv[2]);sys.exit()
 br=['-crf','22','-maxrate','5200k','-bufsize','9000k'] if PE else ['-crf','22','-maxrate','4200k','-bufsize','8000k']
-p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-i','trilha.wav','-af','volume=-6dB,alimiter=limit=0.84:level=0','-c:v','libx264','-preset','veryfast',*br,'-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-t','30','-movflags','+faststart',sys.argv[2]],stdin=subprocess.PIPE)
+p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-i','trilha.wav','-c:v','libx264','-preset','veryfast',*br,'-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-t','30','-movflags','+faststart',sys.argv[2]],stdin=subprocess.PIPE)
 for n in range(720):p.stdin.write(quadro(n).tobytes())
 p.stdin.close();p.wait()
