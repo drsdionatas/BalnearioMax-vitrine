@@ -1,0 +1,36 @@
+@font-face{font-family:"Big Shoulders";src:url(bigshoulders.woff) format("woff");font-weight:100 900;font-display:swap}
+@font-face{font-family:Roboto;src:url(roboto.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Roboto;src:url(roboto-forte.woff) format("woff");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--terra:#2a1a10;--areia:#d9a765;--claro:#f6e6cb;--verm:#d63a18;--g:max(20px,env(safe-area-inset-left))}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-behavior:smooth}
+body{background:var(--terra);color:var(--claro);font:17px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,dd{font-family:"Big Shoulders","Arial Narrow",Impact,sans-serif;font-weight:700;line-height:.95;text-wrap:balance}
+h2{font-size:clamp(38px,6.4vw,76px)}
+img,video{display:block;width:100%;height:auto}
+p{max-width:38em}a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.b{display:inline-block;background:var(--verm);color:#fff;font:700 27px/1 "Big Shoulders","Arial Narrow",sans-serif;padding:14px 30px 16px;text-decoration:none;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.b:hover{background:#b92d10}.vaz{background:rgba(42,26,16,.72)}.vaz:hover{background:#4a2f1d}
+.capa{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden}
+.capa video{position:absolute;inset:0;height:100%;object-fit:cover;object-position:50% 50%}
+.capa::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(42,26,16,.88) 78%,var(--terra))}
+.txt{position:relative;z-index:1;padding:0 var(--g) clamp(28px,6vh,64px);max-width:1240px;width:100%;margin:auto auto 0}
+h1{font-size:clamp(66px,11.5vw,160px);color:#fff4df;line-height:.82;margin-bottom:18px}
+.txt p{font-size:clamp(19px,2.2vw,25px)}.bts{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 14px}small{font-size:15px}
+.trailer{background:var(--terra);padding:64px 0 0}.cab{max-width:1240px;margin:0 auto 26px;padding:0 var(--g);display:grid;gap:12px}
+.trailer video{max-width:1600px;margin:auto;background:#000;aspect-ratio:16/9}
+.prova{background:var(--areia);color:#26150a;padding:72px max(var(--g),calc((100vw - 1200px)/2)) 76px}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 28px;margin:34px 0}dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}dd{font-size:clamp(38px,5.2vw,72px);white-space:nowrap}dt{max-width:12em}
+.faixa{position:relative}.faixa img{height:min(82vh,56.25vw);min-height:340px;object-fit:cover}
+figcaption{position:absolute;left:0;bottom:0;background:var(--terra);padding:12px 22px 10px var(--g);max-width:32em}
+.piloto{padding:80px 0;max-width:1240px;margin:auto}.piloto ol{list-style:none;padding:0 var(--g);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.piloto b{display:block;padding-top:10px}.piloto img{aspect-ratio:4/5;object-fit:cover}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fotos img:first-child{grid-column:1/-1;max-height:88vh;object-fit:cover}
+.ctl{max-width:1240px;margin:auto;padding:84px var(--g);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:start}.ctl p{margin-top:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid #6d4a2f;vertical-align:top}thead th{color:var(--areia);font-weight:400}
+.so{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.fim{background:var(--verm);color:#fff}.fim div{max-width:1240px;margin:auto;padding:72px var(--g);display:grid;gap:18px;justify-items:start}.fim .b{background:var(--terra)}.fim .b:hover{background:#000}
+footer{max-width:1240px;margin:auto;padding:36px var(--g) calc(36px + env(safe-area-inset-bottom));font-size:15px;display:grid;gap:10px;color:#dcc5a3}
+@media(max-width:760px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}.ctl{grid-template-columns:minmax(0,1fr)}.piloto ol{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.piloto li:last-child{grid-column:1/-1;order:-1}.piloto li:last-child img{aspect-ratio:1/1.1}th,td{padding-right:8px;font-size:16px}figcaption{position:static;max-width:none}.trailer,.prova,.piloto,.ctl{padding-top:56px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

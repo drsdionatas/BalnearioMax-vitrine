@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Balneário Max</title>
+<meta name="description" content="Jogo 3D de moto com sidecar numa praia coberta de areia. Corra até a roda-gigante em 60 segundos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#3a1d0d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" type="image/png" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="jogo.webmanifest">
+<style>
+@font-face{font-family:"Big Shoulders Display";src:url(fontes/bigshoulders.woff) format("woff");font-weight:100 900}
+@font-face{font-family:"Roboto Praia";src:url(fontes/roboto.woff) format("woff");font-weight:100 900}
+:root{--sand:#f3d9ac;--red:#e2401b;--ink:#1a0d06;--sl:max(16px,env(safe-area-inset-left));--sr:max(16px,env(safe-area-inset-right));--st:max(12px,env(safe-area-inset-top));--sb:max(16px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#3a1d0d;color:var(--sand);color-scheme:dark;font:500 17px/1.4 "Roboto Praia",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1,h2,.num{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;font-weight:900;line-height:.9}
+.scr{position:fixed;inset:0;display:none;padding:var(--st) var(--sr) var(--sb) var(--sl);flex-direction:column;justify-content:flex-end;gap:14px}
+[data-s=load] #load,[data-s=erro] #load,[data-s=menu] #menu,[data-s=end] #end,[data-s=pause] #pause{display:flex}
+#load{justify-content:center;background:#3a1d0d}#load i{display:block;height:6px;background:#6b3a1c;max-width:420px}#lb{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+[data-s=erro] #load i{display:none}
+#menu{background:linear-gradient(0deg,rgba(26,13,6,.86),rgba(26,13,6,.45) 42%,transparent 68%)}
+h1{font-size:clamp(58px,17vw,128px);color:#fff1d6}h2{font-size:clamp(40px,10vw,68px);color:#fff1d6}
+p{max-width:34em}.go{background:var(--red);color:#fff;font:900 30px/1 "Big Shoulders Display","Arial Narrow",sans-serif;padding:15px 34px 17px;align-self:flex-start;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.go:active{background:#b32d10}.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.seg{display:flex}.seg button{padding:0 14px;border-bottom:3px solid #8a6845}.seg [aria-pressed=true]{border-color:var(--red);color:#fff}a.lnk{color:inherit;display:inline-grid;align-items:center;min-height:44px}.lnk{text-decoration:underline;text-underline-offset:4px;text-align:left}
+#end,#pause{background:rgba(26,13,6,.62)}#pause{justify-content:center}
+#rl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px 20px;max-width:460px}#rl dt{font-size:15px}#rl dd{font:900 32px/1 "Big Shoulders Display","Arial Narrow",sans-serif;color:#fff}
+#hud{position:fixed;inset:0;display:none;text-shadow:0 1px 5px rgba(20,8,2,.75)}[data-s=play] #hud,[data-s=go] #hud{display:block}
+#top{position:absolute;top:var(--st);left:var(--sl);right:var(--sr);display:grid;grid-template-columns:1fr auto 1fr;align-items:start;pointer-events:none}
+#time{font-size:58px;color:#fff;font-variant-numeric:tabular-nums;text-align:center;min-width:3ch}#time.low{color:#ff6a3c}#pts{font-size:30px;color:#fff}#top small{display:block;font-size:14px}
+#pauseB{justify-self:end;pointer-events:auto;width:48px;height:48px;display:grid;place-items:center}#pauseB::before{content:"";width:16px;height:20px;border:solid #fff;border-width:0 6px;filter:drop-shadow(0 1px 3px #000)}
+#prog{position:absolute;top:calc(var(--st) + 62px);left:50%;transform:translateX(-50%);width:min(56vw,340px);text-align:center;font-size:15px;pointer-events:none}#prog i{display:block;height:5px;background:rgba(26,13,6,.6);margin-bottom:4px}#bar{display:block;height:100%;background:var(--sand);transform-origin:left;transform:scaleX(0)}
+#pop{position:absolute;top:27%;left:0;right:0;text-align:center;font:900 32px/1 "Big Shoulders Display","Arial Narrow",sans-serif;color:#ffe2a6;opacity:0;pointer-events:none}#pop.on{animation:pp 1.2s ease-out}#pop.bad{color:#ff7a4f}@keyframes pp{0%{opacity:0;transform:scale(1.5)}12%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+#pad{position:absolute;left:0;top:34%;bottom:0;width:56%}#stick{position:absolute;left:112px;top:calc(100% - 84px - var(--sb));width:136px;height:54px;margin:-27px 0 0 -68px;border:2px solid rgba(255,235,205,.5);border-radius:30px;background:rgba(26,13,6,.25);display:grid;place-items:center}#stick.on{border-color:#fff}#knob{width:44px;height:44px;border-radius:50%;background:rgba(255,235,205,.85)}
+#spd{position:absolute;right:calc(var(--sr) + 116px);bottom:calc(var(--sb) + 2px);text-align:right;pointer-events:none}#kmh{font-size:60px;color:#fff;font-variant-numeric:tabular-nums}
+#nitro{position:absolute;right:var(--sr);bottom:var(--sb);width:100px;height:100px;border-radius:50%;border:3px solid #fff1d6;overflow:hidden;background:rgba(26,13,6,.5);font:900 26px/1 "Big Shoulders Display","Arial Narrow",sans-serif;color:#fff}#nitro span{position:relative}#nfill{position:absolute;inset:0;background:var(--red);transform-origin:bottom}#nitro.on{transform:scale(.94)}#nitro.empty{opacity:.6}
+#brake{position:absolute;right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 114px);width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,235,205,.65);background:rgba(26,13,6,.4);color:#fff;font-weight:600}#brake.on{background:rgba(255,235,205,.4)}
+#cd{position:absolute;inset:16% 0 auto;display:none;place-items:center;font-size:150px;color:#fff;pointer-events:none}[data-s=go] #cd{display:grid}
+@media(max-width:520px){#spd{right:calc(var(--sr) + 100px);bottom:calc(var(--sb) + 116px)}#kmh{font-size:50px}}@media(max-height:480px){#cd{inset:24% auto auto 20%}h1{font-size:62px}h2{font-size:44px}.scr{gap:8px}.go{font-size:25px;padding:10px 28px 12px}#menu{background:linear-gradient(90deg,rgba(26,13,6,.86),rgba(26,13,6,.4) 48%,transparent 72%)}#menu p{max-width:24em}#pop{top:33%}#time{font-size:48px}#prog{top:calc(var(--st) + 50px)}}
+@media(prefers-reduced-motion:reduce){#pop.on{animation-timing-function:steps(1)}}
+</style></head>
+<body data-s="load">
+<canvas id="c" aria-label="Corrida de sidecar na praia"></canvas>
+<div id="hud"><div id="pad"><div id="stick"><div id="knob"></div></div></div>
+<div id="top"><div><div class="num" id="pts">0</div><small>pontos</small></div><div class="num" id="time">60,0</div><button id="pauseB" aria-label="Pausar"></button></div>
+<div id="prog"><i><b id="bar"></b></i><span id="left"></span></div><div id="pop" role="status"></div>
+<div id="spd"><div class="num" id="kmh">0</div>km/h</div><button id="brake">Freio</button><button id="nitro"><b id="nfill"></b><span>Nitro</span></button><div id="cd" class="num">3</div></div>
+<section class="scr" id="load"><h1>Balneário Max</h1><p id="msg">Erguendo os prédios e soprando a areia…</p><i><b id="lb"></b></i></section>
+<section class="scr" id="menu"><h1>Balneário Max</h1><p>Balneário Camboriú, daqui a alguns anos. A tempestade vem do sul e você tem 60 segundos para chegar à roda-gigante.</p><button class="go" id="play">Correr</button>
+<p>Arraste à esquerda para virar. A moto acelera sozinha. Pegue os galões vermelhos para encher o nitro.</p>
+<div class="row"><div class="seg" role="group" aria-label="Qualidade"><button data-q="auto">Automática</button><button data-q="ultra">Ultra</button><button data-q="leve">Leve</button></div><button class="lnk" id="snd">Som: ligado</button><a class="lnk" href="../">Sobre o jogo</a></div></section>
+<section class="scr" id="pause"><h2>Pausado</h2><button class="go" id="resume">Continuar</button><button class="lnk" id="quit">Voltar ao início</button></section>
+<section class="scr" id="end"><h2 id="rt"></h2><p id="rs"></p><dl id="rl"></dl><div class="row"><button class="go" id="again">Correr de novo</button><button class="lnk" id="menuB">Voltar ao início</button></div></section>
+<script type="module" src="game.js"></script>
+</body></html>
