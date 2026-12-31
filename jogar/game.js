@@ -51,7 +51,7 @@ function physics(dt){
  // poeira, água e chamas
  const n=b.v*dt*(b.air?0:1);dq+=n;const wet=Math.max(water,pool(b.o,b.s));
  while(dq>.62){dq-=.62;for(const[x,z]of[[0,.75],[1.35,.2]]){if(wet>.4)emit(at(x,.1,z),[rnd(-2.5,2.5)+(x?2:-1),rnd(2,4.5),-b.v*.55+rnd(-1,1)],rnd(.35,.6),.12,.55,[.75,.72,.66],.38,0,1,9);else dust(x,z,rnd(.5,1.6),1)}}
- if(b.nit>.25)for(const x of[-.29,.29])for(let i=0;i<2;i++)emit(at(x,.7,1.2),[rnd(-.4,.4),rnd(0,.6),-b.v*.92+3],rnd(.05,.10),.12,.03,[3.2,1.5,2.6],.55*b.nit,1,.2);
+ if(b.nit>.25)for(const x of[-.29,.29])for(let i=0;i<2;i++)emit(at(x,.7,1.2),[rnd(-.4,.4),rnd(0,.6),-b.v*.92+3],rnd(.05,.10),.12,.03,[4.6,2.0,.55],.55*b.nit,1,.2);
  trailT-=b.v*dt;if(trailT<0&&b.v>1){trailT=.9;trail.push(b.air||rampAt(b.o,b.s)?null:[b.s,b.o,b.h]);if(trail.length>58)trail.shift()}
  if(!run)return;
  // colisões e quase-batidas
@@ -132,7 +132,7 @@ function update(dt){t+=dt;
  if(st==='end')b.end+=dt;b.hit=Math.max(0,b.hit-dt*1.8);b.shake=Math.max(0,b.shake-dt*2.2);
  const pose_=pose();near4=W.fires.filter(f=>f[0]>b.s-9&&f[0]<b.s+130).slice(0,3);
  near4.forEach((f,i)=>{const p=wp(f[0],f[1],1.7),k=1+.22*Math.sin(t*13+f[0])+.13*Math.sin(t*29);lp.set([...p,13],i*4);lc.set([20*k,7.5*k,1.8*k],i*3)});for(let i=near4.length;i<3;i++)lp.set([0,-99,0,1],i*4);
- if(b.nit>.1){lp.set([...at(0,.9,1.6),7],12);lc.set([5*b.nit,2.2*b.nit,2*b.nit],9)}else{lp.set([...at(0,1.2,-4.2),10],12);lc.set([9,6.6,3.8],9)}
+ if(b.nit>.1){lp.set([...at(0,.9,1.6),7],12);lc.set([5*b.nit,2.4*b.nit,.8*b.nit],9)}else{lp.set([...at(0,1.2,-4.2),10],12);lc.set([9,6.6,3.8],9)}
  weather(dt);stepParts(dt);doTrail();camera(dt);fill();hud(dt);snd.tick();return pose_}
 // ---------- clima: raios, redemoinhos, calor, sol na lente ----------
 const bolt={a:0,p:[0,0,0],s:1,t:5,n:0},haze=new Float32Array(20);let flash=0,dirt=0;
@@ -151,7 +151,7 @@ function screenFx(){const VP=M.mul(M.persp(cam.fov,innerWidth/innerHeight,.3,150
 let sunV=0;
 let plane=1;const blinkV=()=>{const q=t%3.7;return q<.16?Math.sin(q/.16*Math.PI):.40};
 function draw(bike,dt){const sunS=screenFx();const y=terr(b.o,b.s);plane+=(y-plane)*Math.min(1,dt*8);const m=Math.min(1,(1/60)/Math.max(dt,.004));
- R.render(cam,{world:W,bike,s:b.s,pos:[cx(b.s)+b.o,b.y,-b.s],t,lp,lc,spr,trail:tr,plane,sun:sunS,flash,dirt,haze,bolt,devils:devils(),storm:0,dust:(st==='end'&&!b.win?Math.min(3.2,b.end*.9):0)+1.05+.22*Math.sin(t*.37)+.18*Math.sin(t*.9+b.s*.01)+clamp(b.s/LEN,0,1)*.3,wind:WIND,vel:[b.vh,0,-b.v],close:window.__perto||st==='menu'||st==='go'||(st==='end'&&!calm)||st==='end',blink:blinkV(),gaze:[.10*Math.sin(Math.floor(t*.8)*2.4),.05*Math.sin(Math.floor(t*.6)*3.1)-.02,-1],back:st==='menu'||st==='end'?150:0,hit:b.hit,nit:b.nit,mb:calm?0:.85*m,dof:cam.dof},t)}
+ R.render(cam,{world:W,bike,s:b.s,pos:[cx(b.s)+b.o,b.y,-b.s],t,lp,lc,spr,trail:tr,plane,sun:sunS,flash,dirt,haze,bolt,devils:devils(),storm:0,dust:(st==='end'&&!b.win?Math.min(3.2,b.end*.9):0)+1.05+.22*Math.sin(t*.37)+.18*Math.sin(t*.9+b.s*.01)+clamp(b.s/LEN,0,1)*.3,wind:WIND,vel:[b.vh,0,-b.v],close:window.__perto||st==='menu'||st==='go'||(st==='end'&&!calm)||st==='end',blink:blinkV(),gaze:[.10*Math.sin(Math.floor(t*.8)*2.4),.05*Math.sin(Math.floor(t*.6)*3.1)-.02,-1],back:window.__tras||st==='menu'||st==='end'?150:0,hit:b.hit,nit:b.nit,mb:calm?0:.85*m,dof:cam.dof},t)}
 // qualidade adaptativa
 let acc=0,cnt=0,cap=1,cool=0;
 const maxPx=()=>quality==='leve'?6e5:quality==='ultra'?2.6e6:1.5e6;
@@ -180,6 +180,6 @@ async function boot(){const fail=m=>{$('msg').textContent=m;document.body.datase
  try{const cv=$('c');if(!initGL(cv))return fail('Este navegador não tem WebGL2. Abra no Chrome ou no Safari atualizado.');
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();st='erro';fail('O celular liberou a memória de vídeo. Recarregue a página e escolha a qualidade Leve.')});
   R=new Renderer(quality!=='leve');await new Promise(r=>setTimeout(r,30));await R.finish(k=>$('lb').style.transform=`scaleX(${k*.85})`);W=build(R.pil.povo);$('lb').style.transform='scaleX(1)';
-  R.lite=quality==='leve';if(quality==='auto'&&matchMedia('(pointer:coarse)').matches)R.scale=.75;reset();fit();controls();show('menu');last=performance.now();window.__g={b,W,R,inp,update,draw,start,cam,get st(){return st},show,fx(){bolt.t=0}};requestAnimationFrame(loop)
+  R.lite=quality==='leve';if(quality==='auto'&&matchMedia('(pointer:coarse)').matches)R.scale=.75;reset();fit();controls();show('menu');last=performance.now();window.__g={b,W,R,inp,update,draw,start,cam,get st(){return st},show,cx,lp,lc,solo:(o,s)=>terr(o,s)+rampAt(o,s),fx(){bolt.t=0}};requestAnimationFrame(loop)
  }catch(e){console.error(e);fail('Não consegui iniciar o jogo neste aparelho. Detalhe: '+String(e.message||e).slice(0,160))}}
 boot();

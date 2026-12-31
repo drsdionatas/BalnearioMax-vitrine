@@ -31,9 +31,14 @@ O som é gerado na hora pelo navegador.
 | `jogar/` | o jogo |
 | `ferramentas/piloto/` | programas que esculpem o piloto, a torcida e geram as texturas |
 | `ferramentas/trailer/` | roteiro, câmera e trilha do trailer |
-| `site/`, `img/`, `video/` | a página de apresentação |
+| `video/` | trailer deitado, versão em pé para status e story, e o vídeo da capa |
+| `site/`, `img/` | a página de apresentação |
 
 Para refazer o piloto, rode dentro de `ferramentas/piloto/`: `python3 bake.py`, `body.py`, `povo.py`, `amb.py` e, por último, `export.py`. Pede numpy, scipy, scikit-image e OpenCV.
+
+## Trailer
+
+Trinta segundos filmados quadro a quadro pelo motor do jogo. Música, motores e impactos são gerados por programa. A narração usa voz sintética e não imita nenhuma pessoa real.
 
 ## Rodar no seu computador
 
